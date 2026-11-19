@@ -42,6 +42,10 @@ main {
     flex: 1;
 }
 
+[id] {
+    scroll-margin-top: 80px;
+}
+
 a {
     color: inherit;
 }
@@ -259,6 +263,8 @@ p {
 
 .title-with-icon h1 {
     margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .demo-note {
@@ -516,6 +522,22 @@ p {
     position: relative;
 }
 
+.field-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+}
+
+.field-hint {
+    margin: 0.3rem 0 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.character-count {
+    text-align: right;
+}
+
 .field-control {
     display: flex;
     align-items: flex-start;
@@ -576,7 +598,7 @@ p {
 .field-error {
     display: none;
     margin: 0.25rem 0 0 0.2rem;
-    font-size: 0.82rem;
+    font-size: 0.875rem;
     color: #a1201a;
     font-weight: 600;
 }
@@ -724,6 +746,34 @@ p {
     border-radius: 8px;
     padding: 0.6rem 0.8rem;
     font-size: 0.92rem;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.history-title {
+    margin-bottom: 0;
+    color: var(--green-900);
+}
+
+.btn-delete {
+    display: block;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    min-height: 44px;
+    border: 1px solid var(--green-700);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--green-900);
+    font: inherit;
+    cursor: pointer;
+}
+
+.field.has-error > textarea {
+    border-color: #b3261e;
+}
+
+.obs-box textarea:focus-visible {
+    outline: 3px solid #f2b611;
 }
 
 .obs-list time {
@@ -866,7 +916,7 @@ p {
     }
 
     .contact-split .blob-wrap {
-        order: -1;
+        order: 1;
     }
 
     .video-section {
@@ -890,11 +940,13 @@ p {
         border-top: 1px solid rgba(255, 255, 255, 0.15);
         max-height: 0;
         overflow: hidden;
+        visibility: hidden;
         transition: max-height 0.25s ease;
     }
 
     .nav.is-open {
         max-height: 360px;
+        visibility: visible;
     }
 
     .nav-list {
@@ -947,6 +999,7 @@ p {
     }
 
 }
+
 
 @media (max-width: 380px) {
     .indicators {

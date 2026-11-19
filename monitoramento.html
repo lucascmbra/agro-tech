@@ -66,8 +66,8 @@
                     <h2 id="titulo-obs"><img src="assets/icons/chat.svg" alt="" width="24" height="24"> Registrar Observações</h2>
                     <form id="form-observacoes" novalidate>
                         <div class="field">
-                            <label class="sr-label" for="observacao">Observações do agricultor</label>
-                            <textarea id="observacao" name="observacao" placeholder="Digite suas observações..." maxlength="500" aria-describedby="observacao-erro"></textarea>
+                            <label class="field-label" for="observacao">Observações do agricultor</label>
+                            <textarea id="observacao" name="observacao" placeholder="Digite suas observações..." required maxlength="500" aria-describedby="observacao-erro"></textarea>
                             <p class="field-error" id="observacao-erro"></p>
                         </div>
                         <button class="btn btn-block" type="submit">
@@ -76,7 +76,10 @@
                         </button>
                     </form>
                     <div class="feedback" id="feedback-observacoes" role="status" aria-live="polite"></div>
-                    <ul class="obs-list" id="lista-observacoes" aria-label="Observações registradas nesta sessão"></ul>
+                    <h3 class="history-title">Histórico de observações</h3>
+                    <p class="demo-note">Os registros ficam salvos somente neste navegador. Você pode excluir cada observação.</p>
+                    <p id="observacoes-vazio">Nenhuma observação registrada. Use o formulário acima para começar.</p>
+                    <ul class="obs-list" id="lista-observacoes" aria-label="Observações salvas"></ul>
                 </section>
             </div>
         </main>

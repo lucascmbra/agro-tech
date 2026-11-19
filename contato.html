@@ -44,31 +44,33 @@
                 <section aria-labelledby="titulo-contato">
                     <div class="title-with-icon">
                         <img src="assets/icons/mail.svg" alt="" width="40" height="40">
-                        <h1 id="titulo-contato">Entre em Contato</h1>
+                        <h1 id="titulo-contato">Fale conosco</h1>
                     </div>
                     <p class="lead" style="margin-top:1rem">Tire suas dúvidas, envie sugestões ou fale com a gente!</p>
 
+                    <p class="demo-note">Todos os campos são obrigatórios.</p>
                     <form class="form" id="form-contato" aria-describedby="nota-contato">
                         <div class="field">
+                            <label class="field-label" for="nome">Nome completo</label>
                             <div class="field-control">
                                 <span class="field-icon"><img src="assets/icons/user.svg" alt="" width="20" height="20"></span>
-                                <label class="sr-label" for="nome">Nome completo</label>
-                                <input type="text" id="nome" name="nome" placeholder="Nome Completo" required minlength="3" maxlength="80" autocomplete="name" aria-describedby="nome-erro">
+                                <input type="text" id="nome" name="nome" placeholder="Nome Completo" required minlength="5" maxlength="80" autocomplete="name" aria-describedby="nome-ajuda nome-erro">
                             </div>
+                            <p class="field-hint" id="nome-ajuda">Informe nome e sobrenome, com ao menos duas letras cada.</p>
                             <p class="field-error" id="nome-erro"></p>
                         </div>
                         <div class="field">
+                            <label class="field-label" for="email">E-mail</label>
                             <div class="field-control">
                                 <span class="field-icon"><img src="assets/icons/mail.svg" alt="" width="20" height="20"></span>
-                                <label class="sr-label" for="email">E-mail</label>
                                 <input type="email" id="email" name="email" placeholder="E-mail" required maxlength="100" autocomplete="email" aria-describedby="email-erro">
                             </div>
                             <p class="field-error" id="email-erro"></p>
                         </div>
                         <div class="field">
+                            <label class="field-label" for="assunto">Assunto</label>
                             <div class="field-control">
                                 <span class="field-icon"><img src="assets/icons/list.svg" alt="" width="20" height="20"></span>
-                                <label class="sr-label" for="assunto">Assunto</label>
                                 <select id="assunto" name="assunto" required aria-describedby="assunto-erro">
                                     <option value="" selected disabled>Assunto</option>
                                     <option value="duvida">Dúvida</option>
@@ -80,11 +82,12 @@
                             <p class="field-error" id="assunto-erro"></p>
                         </div>
                         <div class="field">
+                            <label class="field-label" for="mensagem">Descrição da mensagem</label>
                             <div class="field-control">
                                 <span class="field-icon"><img src="assets/icons/chat.svg" alt="" width="20" height="20"></span>
-                                <label class="sr-label" for="mensagem">Mensagem</label>
-                                <textarea id="mensagem" name="mensagem" placeholder="Mensagem" required minlength="10" maxlength="500" rows="4" aria-describedby="mensagem-erro"></textarea>
+                                <textarea id="mensagem" name="mensagem" placeholder="Mensagem" required maxlength="500" rows="4" aria-describedby="mensagem-contador mensagem-erro"></textarea>
                             </div>
+                            <p class="field-hint character-count" id="mensagem-contador">0 de 500 caracteres</p>
                             <p class="field-error" id="mensagem-erro"></p>
                         </div>
                         <button class="btn btn-block" type="submit">

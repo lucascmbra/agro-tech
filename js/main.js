@@ -107,35 +107,81 @@ if (formObservacoes) {
     let mensagemObservacoes = document.getElementById("feedback-observacoes");
     let listaObservacoes = document.getElementById("lista-observacoes");
 
+    let avisoVazio = document.getElementById("observacoes-vazio");
+    let chaveHistorico = "agrotech.observacoes.v1";
+    let observacoes = [];
+
+    try {
+        let salvas = JSON.parse(localStorage.getItem(chaveHistorico) || "[]");
+        if (Array.isArray(salvas)) {
+            observacoes = salvas.filter(function (registro) {
+                return registro && typeof registro.texto === "string" &&
+                    registro.texto.trim().length > 0 && registro.texto.length <= 500 &&
+                    typeof registro.data === "string" && !Number.isNaN(Date.parse(registro.data));
+            });
+        }
+    } catch {
+        mostrarMensagem(mensagemObservacoes, "Não foi possível carregar o histórico. Novos registros ficarão nesta página se o armazenamento estiver indisponível.", true);
+    }
+
+    function salvarObservacoes() {
+        try {
+            localStorage.setItem(chaveHistorico, JSON.stringify(observacoes));
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    function renderizarObservacoes() {
+        listaObservacoes.replaceChildren();
+        avisoVazio.hidden = observacoes.length > 0;
+        observacoes.forEach(function (registro, indice) {
+            let item = document.createElement("li");
+            let horario = document.createElement("time");
+            horario.dateTime = registro.data;
+            horario.textContent = new Date(registro.data).toLocaleString("pt-BR");
+            let botaoExcluir = document.createElement("button");
+            botaoExcluir.type = "button";
+            botaoExcluir.className = "btn-delete";
+            botaoExcluir.textContent = "Excluir observação";
+            botaoExcluir.setAttribute("aria-label", "Excluir observação de " + horario.textContent);
+            botaoExcluir.addEventListener("click", function () {
+                observacoes.splice(indice, 1);
+                let salvo = salvarObservacoes();
+                renderizarObservacoes();
+                let botoes = listaObservacoes.querySelectorAll("button");
+                (botoes[Math.min(indice, botoes.length - 1)] || campoObservacao).focus();
+                mostrarMensagem(mensagemObservacoes, salvo ? "Observação excluída do histórico." :
+                    "Observação removida desta página. Não foi possível atualizar o histórico salvo no navegador.", !salvo);
+            });
+            item.append(horario, document.createTextNode(registro.texto), botaoExcluir);
+            listaObservacoes.appendChild(item);
+        });
+    }
+
+    renderizarObservacoes();
     formObservacoes.addEventListener("submit", function (evento) {
         evento.preventDefault();
         let texto = campoObservacao.value.trim();
-        if (!texto) {
-            mostrarErro(campoObservacao, "Escreva uma observação antes de registrar.");
-            mostrarMensagem(mensagemObservacoes, "Não foi possível registrar: o campo está vazio.", true);
+        if (!texto || campoObservacao.value.length > 500) {
+            mostrarErro(campoObservacao, !texto ? "Escreva uma observação antes de registrar." : "Use no máximo 500 caracteres.");
+            mostrarMensagem(mensagemObservacoes, "Revise a observação antes de registrar.", true);
             campoObservacao.focus();
             return;
         }
         mostrarErro(campoObservacao, "");
-
-        let item = document.createElement("li");
-        let horario = document.createElement("time");
-        let agora = new Date();
-        horario.dateTime = agora.toISOString();
-        horario.textContent = agora.toLocaleString("pt-BR");
-        item.appendChild(horario);
-        item.appendChild(document.createTextNode(texto));
-        listaObservacoes.prepend(item);
-
+        observacoes.unshift({ texto: texto, data: new Date().toISOString() });
+        let salvo = salvarObservacoes();
+        renderizarObservacoes();
         campoObservacao.value = "";
-        mostrarMensagem(
-            mensagemObservacoes,
-            "Observação registrada! Disponível até recarregar a página."
-        );
+        campoObservacao.focus();
+        mostrarMensagem(mensagemObservacoes, salvo ? "Observação salva! Ela continuará disponível ao recarregar neste navegador." :
+            "Observação registrada somente nesta página. O armazenamento do navegador está indisponível.", !salvo);
     });
 
     campoObservacao.addEventListener("input", function () {
-        if (campoObservacao.value.trim()) {
+        if (campoObservacao.value.trim() && campoObservacao.value.length <= 500) {
             mostrarErro(campoObservacao, "");
         }
     });
@@ -188,23 +234,95 @@ if (botaoAnalise) {
 
 let formContato = document.getElementById("form-contato");
 if (formContato) {
-    validarFormulario(formContato);
+    // JavaScript apresenta erros consistentes; sem ele, mantém-se a validação HTML.
+    formContato.noValidate = true;
     let mensagemContato = document.getElementById("feedback-contato");
+    let contador = document.getElementById("mensagem-contador");
+    let campos = Array.from(formContato.querySelectorAll("input, select, textarea"));
+    let camposVisitados = new Set();
+
+    function erroContato(campo) {
+        let valor = campo.value.trim();
+        if (!valor) {
+            return {
+                nome: "Informe seu nome completo.",
+                email: "Informe seu e-mail.",
+                assunto: "Selecione um assunto.",
+                mensagem: "Escreva a descrição da mensagem."
+            }[campo.name];
+        }
+        if (campo.name === "nome") {
+            let partes = valor.normalize("NFC").split(/\s+/u);
+            let palavra = /^\p{L}[\p{L}\p{M}]*(?:[-'’]\p{L}[\p{L}\p{M}]*)*$/u;
+            let letras = function (parte) { return (parte.match(/\p{L}/gu) || []).length; };
+            if (partes.length < 2) return "Informe também seu sobrenome.";
+            if (!partes.every(function (parte) { return palavra.test(parte); })) {
+                return "Use apenas letras no nome e sobrenome; hífens e apóstrofos são permitidos.";
+            }
+            if (letras(partes[0]) < 2 || letras(partes[partes.length - 1]) < 2) {
+                return "O nome e o sobrenome devem ter ao menos duas letras cada.";
+            }
+        }
+        if (campo.name === "email" &&
+            (campo.validity.typeMismatch || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/u.test(valor))) {
+            return "Informe um e-mail válido, como nome@exemplo.com.";
+        }
+        if (campo.maxLength > 0 && campo.value.length > campo.maxLength) {
+            return "Use no máximo " + campo.maxLength + " caracteres.";
+        }
+        return "";
+    }
+
+    function validarCampoContato(campo) {
+        let erro = erroContato(campo);
+        campo.setCustomValidity(erro);
+        mostrarErro(campo, erro);
+        return !erro;
+    }
+
+    function atualizarContador() {
+        contador.textContent = formContato.mensagem.value.length + " de 500 caracteres";
+    }
+
+    campos.forEach(function (campo) {
+        campo.addEventListener("blur", function () {
+            camposVisitados.add(campo);
+            validarCampoContato(campo);
+        });
+        function aoEditar() {
+            mensagemContato.classList.remove("is-visible");
+            if (camposVisitados.has(campo)) validarCampoContato(campo);
+            atualizarContador();
+        }
+        campo.addEventListener("input", aoEditar);
+        campo.addEventListener("change", aoEditar);
+    });
 
     formContato.addEventListener("submit", function (evento) {
         evento.preventDefault();
-        if (!formContato.checkValidity()) {
+        let valido = true;
+        campos.forEach(function (campo) {
+            camposVisitados.add(campo);
+            if (!validarCampoContato(campo)) valido = false;
+        });
+        if (!valido) {
             mostrarMensagem(mensagemContato, "Revise os campos destacados antes de enviar.", true);
             focarCampoInvalido(formContato);
             return;
         }
-        let nome = limparTexto(formContato.nome.value.trim().split(" ")[0]);
-        mostrarMensagem(
-            mensagemContato,
-            "Obrigado, " + nome + "! Demonstração concluída. Nenhuma mensagem foi enviada."
-        );
+        let nome = formContato.nome.value.trim().split(/\s+/u)[0];
+        mostrarMensagem(mensagemContato,
+            "Obrigado, " + nome + "! Demonstração concluída. Nenhuma mensagem foi enviada.");
         formContato.reset();
+        camposVisitados.clear();
+        campos.forEach(function (campo) {
+            campo.setCustomValidity("");
+            mostrarErro(campo, "");
+        });
+        atualizarContador();
+        formContato.nome.focus();
     });
+    atualizarContador();
 }
 
 let caixaVideo = document.querySelector(".video-box");
