@@ -331,7 +331,7 @@ if (caixaVideo) {
     let capa = caixaVideo.querySelector(".video-cover");
     capa.addEventListener("click", function () {
         if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
-            window.open("https://www.youtube.com/watch?v=QftPNP8WEoM", "_blank", "noopener,noreferrer");
+            window.open("https://www.youtube.com/watch?v=Vml3t3xXNSY", "_blank", "noopener,noreferrer");
             return;
         }
         let urlVideo = new URL(video.getAttribute("data-src"));
